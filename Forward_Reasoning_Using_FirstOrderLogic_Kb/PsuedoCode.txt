@@ -1,0 +1,48 @@
+ALGORITHM: Forward Chaining in a First-Order Definite-Clause KB
+
+INPUT : rules  (p1 AND ... AND pn => q),
+        known facts (ground atoms),
+        query atom
+OUTPUT: TRUE if the query is entailed, otherwise FALSE
+
+PROCEDURE FOL_FC_ASK(rules, facts, query):
+    1.  REPEAT:
+    2.      new <- empty set
+    3.      FOR each rule (p1 AND ... AND pn => q) in rules:
+    4.          FOR each substitution theta that makes every
+                SUBST(theta, pi) match some fact in facts:
+    5.              q' <- SUBST(theta, q)
+    6.              IF q' is not in facts AND not in new:
+    7.                  ADD q' to new
+    8.                  IF UNIFY(query, q', {}) succeeds:
+    9.                      RETURN TRUE
+    10.     IF new is empty:
+    11.         RETURN FALSE
+    12.     facts <- facts UNION new
+
+PROCEDURE MATCH_PREMISES(premises, facts, theta):
+    IF premises is empty: YIELD theta
+    first <- premises[0]; rest <- premises[1:]
+    FOR each fact in facts:
+        theta' <- UNIFY(SUBST(theta, first), fact, copy of theta)
+        IF theta' is not failure:
+            YIELD all results of MATCH_PREMISES(rest, facts, theta')
+
+PROCEDURE UNIFY(x, y, theta):
+    IF theta is failure: RETURN failure
+    IF x == y: RETURN theta
+    IF x is a variable: RETURN UNIFY_VAR(x, y, theta)
+    IF y is a variable: RETURN UNIFY_VAR(y, x, theta)
+    IF x and y are compound terms of the same length:
+        FOR each pair (a, b) of corresponding elements:
+            theta <- UNIFY(a, b, theta)
+        RETURN theta
+    RETURN failure
+
+PROCEDURE UNIFY_VAR(v, x, theta):
+    IF v is bound in theta: RETURN UNIFY(theta[v], x, theta)
+    IF x is a variable bound in theta: RETURN UNIFY(v, theta[x], theta)
+    RETURN theta + {v / x}
+
+NOTE: Terminates for Datalog-style KBs (no function symbols) because the
+      set of possible facts is finite.

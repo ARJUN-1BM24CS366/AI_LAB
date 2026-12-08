@@ -1,0 +1,42 @@
+ALGORITHM: Hill Climbing with Random Restarts (8-Queens)
+
+INPUT : board size N = 8
+OUTPUT: placement of N queens with zero attacking pairs
+
+STATE     : list of N rows, state[c] = row of the queen in column c
+COST h(s) : number of pairs of queens attacking each other
+            (same row or same diagonal)
+NEIGHBORS : states made by moving one queen to another row in its column
+
+PROCEDURE CONFLICTS(state):
+    count <- 0
+    FOR each pair of columns i < j:
+        IF state[i] == state[j] OR |state[i] - state[j]| == j - i:
+            count <- count + 1
+    RETURN count
+
+PROCEDURE BEST_NEIGHBOR(state):
+    best <- none; best_h <- CONFLICTS(state)
+    FOR each column c:
+        FOR each row r != state[c]:
+            nb <- copy of state with nb[c] = r
+            IF CONFLICTS(nb) < best_h:
+                best <- nb; best_h <- CONFLICTS(nb)
+    RETURN best                       // none if no neighbor is better
+
+PROCEDURE HILL_CLIMB(state):
+    LOOP:
+        nb <- BEST_NEIGHBOR(state)
+        IF nb is none: RETURN state   // local optimum (or goal)
+        state <- nb
+
+PROCEDURE RANDOM_RESTART():
+    restarts <- 0
+    LOOP:
+        state <- random placement (one queen per column)
+        result <- HILL_CLIMB(state)
+        IF CONFLICTS(result) == 0: RETURN (result, restarts)
+        restarts <- restarts + 1
+
+WEAKNESS: can stall at local maxima, ridges and plateaus;
+          random restarts make the search complete with probability 1.

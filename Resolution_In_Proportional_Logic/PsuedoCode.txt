@@ -1,0 +1,32 @@
+ALGORITHM: Propositional Resolution (Refutation)
+
+INPUT : KB as a set of CNF clauses, query literal alpha
+OUTPUT: TRUE if KB entails alpha, otherwise FALSE
+
+PROCEDURE PL_RESOLUTION(KB, alpha):
+    1.  clauses <- KB UNION { {NOT alpha} }      // add negated query
+    2.  LOOP:
+    3.      new <- empty set
+    4.      FOR each pair of distinct clauses (Ci, Cj) in clauses:
+    5.          resolvents <- PL_RESOLVE(Ci, Cj)
+    6.          IF resolvents contains the empty clause:
+    7.              RETURN TRUE                  // contradiction derived
+    8.          new <- new UNION resolvents
+    9.      IF new is a subset of clauses:
+    10.         RETURN FALSE                     // nothing new can be derived
+    11.     clauses <- clauses UNION new
+
+PROCEDURE PL_RESOLVE(Ci, Cj):
+    resolvents <- empty list
+    FOR each literal L in Ci:
+        IF complement(L) is in Cj:
+            R <- (Ci - {L}) UNION (Cj - {complement(L)})
+            IF R does not contain a complementary pair (not a tautology):
+                ADD R to resolvents
+    RETURN resolvents
+
+PROCEDURE complement(L):
+    IF L starts with "~": RETURN L without "~"
+    ELSE RETURN "~" + L
+
+PROPERTY: sound and refutation-complete for propositional logic

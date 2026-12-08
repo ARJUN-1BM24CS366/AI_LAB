@@ -1,0 +1,48 @@
+ALGORITHM: Converting a First-Order Logic Sentence to CNF
+
+INPUT : FOL sentence S
+OUTPUT: set of clauses (each clause is a disjunction of literals)
+
+PROCEDURE TO_CNF(S):
+    S <- ELIMINATE_IMPLICATIONS(S)
+    S <- MOVE_NEGATION_INWARD(S)
+    S <- STANDARDIZE_VARIABLES(S)
+    S <- SKOLEMIZE(S)
+    S <- DROP_UNIVERSAL_QUANTIFIERS(S)
+    S <- DISTRIBUTE_OR_OVER_AND(S)
+    RETURN COLLECT_CLAUSES(S)
+
+STEP 1 - ELIMINATE_IMPLICATIONS(f):
+    A -> B      is replaced by   NOT A OR B
+    A <-> B     is replaced by   (NOT A OR B) AND (NOT B OR A)
+    Apply recursively to all subformulas.
+
+STEP 2 - MOVE_NEGATION_INWARD(f):          // negation normal form
+    NOT (A AND B)     =>  NOT A OR NOT B
+    NOT (A OR B)      =>  NOT A AND NOT B
+    NOT FORALL x. A   =>  EXISTS x. NOT A
+    NOT EXISTS x. A   =>  FORALL x. NOT A
+    NOT NOT A         =>  A
+    Apply until negation appears only directly before predicates.
+
+STEP 3 - STANDARDIZE_VARIABLES(f):
+    FOR each quantifier, rename its variable to a fresh unique name
+    and rename all occurrences inside its scope.
+
+STEP 4 - SKOLEMIZE(f):
+    FOR each EXISTS y inside the scope of universals x1, ..., xk:
+        IF k = 0: replace y by a fresh Skolem constant SKi
+        ELSE    : replace y by a fresh Skolem function SKi(x1, ..., xk)
+        Remove the quantifier EXISTS y.
+
+STEP 5 - DROP_UNIVERSAL_QUANTIFIERS(f):
+    Remove every FORALL (all remaining variables are implicitly universal).
+
+STEP 6 - DISTRIBUTE_OR_OVER_AND(f):
+    A OR (B AND C)  =>  (A OR B) AND (A OR C)
+    (A AND B) OR C  =>  (A OR C) AND (B OR C)
+    Repeat until the formula is a conjunction of disjunctions.
+
+STEP 7 - COLLECT_CLAUSES(f):
+    Split on top-level AND; each conjunct is one clause.
+    Split each clause on OR to obtain its list of literals.

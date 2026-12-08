@@ -1,0 +1,33 @@
+ALGORITHM: Simple Reflex Vacuum Cleaner Agent (two rooms A and B)
+
+ENVIRONMENT : two rooms A and B, each Clean or Dirty
+PERCEPT     : (location, status of the current room)
+ACTIONS     : Suck, Left, Right
+PERFORMANCE : +10 for each Suck, -1 for each move
+
+PROCEDURE REFLEX_VACUUM_AGENT(location, status):
+    1.  IF status = Dirty:
+    2.      RETURN Suck
+    3.  ELSE IF location = A:
+    4.      RETURN Right
+    5.  ELSE IF location = B:
+    6.      RETURN Left
+
+PROCEDURE RUN(steps):
+    1.  world[A] <- random(Clean, Dirty)
+    2.  world[B] <- random(Clean, Dirty)
+    3.  location <- random(A, B)
+    4.  score <- 0
+    5.  FOR step <- 1 TO steps:
+    6.      percept <- (location, world[location])
+    7.      action <- REFLEX_VACUUM_AGENT(percept)
+    8.      PRINT step, location, status, action, world
+    9.      IF action = Suck:
+    10.         world[location] <- Clean; score <- score + 10
+    11.     ELSE IF action = Right:
+    12.         location <- B; score <- score - 1
+    13.     ELSE IF action = Left:
+    14.         location <- A; score <- score - 1
+    15.     IF world[A] = Clean AND world[B] = Clean:
+    16.         PRINT "All rooms clean."
+    17. PRINT final world and score

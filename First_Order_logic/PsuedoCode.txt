@@ -1,0 +1,34 @@
+ALGORITHM: Evaluating First-Order Logic Formulas over a Finite Domain
+
+INPUT : formula F, finite domain D, interpretation of predicates
+        (each predicate maps to the set of tuples for which it is true)
+OUTPUT: TRUE or FALSE
+
+FORMULA FORMS:
+    P(t1, ..., tn) | NOT f | f AND g | f OR g | f IMPLIES g
+    | FORALL x. f  | EXISTS x. f
+
+PROCEDURE EVALUATE(F, env):          // env maps variables to domain elements
+    1.  IF F = P(t1, ..., tn):
+    2.      args <- (env[ti] if ti is a bound variable, else ti) for each ti
+    3.      RETURN (args is in the extension of P)
+    4.  IF F = NOT f:
+    5.      RETURN NOT EVALUATE(f, env)
+    6.  IF F = f AND g:
+    7.      RETURN EVALUATE(f, env) AND EVALUATE(g, env)
+    8.  IF F = f OR g:
+    9.      RETURN EVALUATE(f, env) OR EVALUATE(g, env)
+    10. IF F = f IMPLIES g:
+    11.     RETURN (NOT EVALUATE(f, env)) OR EVALUATE(g, env)
+    12. IF F = FORALL x. f:
+    13.     FOR each d in D:
+    14.         IF EVALUATE(f, env + {x = d}) is FALSE: RETURN FALSE
+    15.     RETURN TRUE
+    16. IF F = EXISTS x. f:
+    17.     FOR each d in D:
+    18.         IF EVALUATE(f, env + {x = d}) is TRUE: RETURN TRUE
+    19.     RETURN FALSE
+
+MAIN:
+    FOR each query formula Q:
+        PRINT Q and EVALUATE(Q, {})

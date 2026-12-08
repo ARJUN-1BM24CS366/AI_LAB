@@ -1,0 +1,27 @@
+ALGORITHM: Iterative Deepening Search (IDS)
+
+INPUT : graph/tree, start node, goal node, maximum depth
+OUTPUT: path from start to goal and the depth at which it was found,
+        or failure
+
+PROCEDURE ITERATIVE_DEEPENING_SEARCH(start, goal, max_depth):
+    1.  FOR depth <- 0 TO max_depth:
+    2.      PRINT "Searching with depth limit", depth
+    3.      result <- DEPTH_LIMITED_SEARCH(start, goal, depth, [start])
+    4.      IF result is not failure:
+    5.          RETURN (result, depth)
+    6.  RETURN failure
+
+PROCEDURE DEPTH_LIMITED_SEARCH(node, goal, limit, path):
+    1.  IF node == goal: RETURN path
+    2.  IF limit == 0:   RETURN failure          // cutoff
+    3.  FOR each child of node:
+    4.      IF child is not in path:             // avoid cycles
+    5.          result <- DEPTH_LIMITED_SEARCH(child, goal, limit - 1,
+                                               path + [child])
+    6.          IF result is not failure: RETURN result
+    7.  RETURN failure
+
+PROPERTIES:
+    Complete (finite branching), optimal for unit step costs
+    Time O(b^d), space O(b*d)

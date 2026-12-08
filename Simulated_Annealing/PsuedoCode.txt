@@ -1,0 +1,31 @@
+ALGORITHM: Simulated Annealing for the Travelling Salesman Problem
+
+INPUT : N cities with coordinates, initial temperature T0,
+        cooling rate c (0 < c < 1), minimum temperature T_min
+OUTPUT: short tour visiting every city once and returning to the start
+
+STATE   : permutation of the cities (a tour)
+COST    : total Euclidean length of the closed tour
+NEIGHBOR: choose two positions i < j and reverse the segment between them
+          (2-opt move)
+
+PROCEDURE SIMULATED_ANNEALING(T0, c, T_min):
+    1.  current <- random permutation of cities
+    2.  best <- current
+    3.  T <- T0
+    4.  WHILE T > T_min:
+    5.      candidate <- NEIGHBOR(current)
+    6.      delta <- COST(candidate) - COST(current)
+    7.      IF delta < 0:
+    8.          current <- candidate                         // better: accept
+    9.      ELSE:
+    10.         r <- random number in [0, 1)
+    11.         IF r < e^(-delta / T):
+    12.             current <- candidate                     // worse: accept with probability
+    13.     IF COST(current) < COST(best):
+    14.         best <- current
+    15.     T <- T * c                                       // cooling schedule
+    16. RETURN best
+
+INTUITION: at high T, worse moves are often accepted (exploration);
+           as T falls, the search behaves more like hill climbing (exploitation).

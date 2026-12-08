@@ -1,0 +1,42 @@
+ALGORITHM: 8-Puzzle Solver (Breadth-First Search)
+
+INPUT : start state (3x3 board as a tuple, 0 = blank)
+OUTPUT: shortest sequence of moves to the goal, or "Not solvable"
+
+DATA STRUCTURES:
+    GOAL     <- (1,2,3,4,5,6,7,8,0)
+    frontier <- FIFO queue
+    parent   <- dictionary: state -> (previous state, move)
+
+PROCEDURE IS_SOLVABLE(state):
+    1. tiles <- state without the blank
+    2. inversions <- number of pairs (i < j) with tiles[i] > tiles[j]
+    3. RETURN (inversions is even)
+
+PROCEDURE NEIGHBORS(state):
+    1. Find position of blank (row r, column c)
+    2. FOR each direction in {Up, Down, Left, Right}:
+           (nr, nc) <- (r, c) shifted by direction
+           IF (nr, nc) is inside the 3x3 board:
+               new_state <- state with blank swapped with tile at (nr, nc)
+               YIELD (new_state, direction)
+
+PROCEDURE SOLVE(start):
+    1.  IF NOT IS_SOLVABLE(start): RETURN failure
+    2.  ENQUEUE start into frontier
+    3.  parent[start] <- (None, None)
+    4.  WHILE frontier is not empty:
+    5.      state <- DEQUEUE(frontier)
+    6.      IF state == GOAL:
+    7.          moves <- empty list
+    8.          WHILE parent[state].previous is not None:
+    9.              APPEND parent[state].move to moves
+    10.             state <- parent[state].previous
+    11.         RETURN REVERSE(moves)
+    12.     FOR each (next, move) in NEIGHBORS(state):
+    13.         IF next not in parent:
+    14.             parent[next] <- (state, move)
+    15.             ENQUEUE next into frontier
+    16. RETURN failure
+
+COMPLEXITY: O(b^d) time and space, b ~ 2.67 average branching, d = solution depth

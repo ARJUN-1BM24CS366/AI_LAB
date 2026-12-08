@@ -1,0 +1,31 @@
+ALGORITHM: Propositional Entailment by Truth-Table Enumeration
+
+INPUT : knowledge base KB (list of propositional sentences),
+        query sentence alpha, list of proposition symbols
+OUTPUT: TRUE if KB entails alpha (KB |= alpha), otherwise FALSE
+
+PROCEDURE TT_ENTAILS(KB, alpha, symbols):
+    1.  entails <- TRUE
+    2.  FOR each assignment of TRUE/FALSE to all symbols (2^n models):
+    3.      model <- the current assignment
+    4.      kb_true <- every sentence of KB is TRUE in model
+    5.      q_true  <- alpha is TRUE in model
+    6.      PRINT model, kb_true, q_true as one row of the truth table
+    7.      IF kb_true AND NOT q_true:
+    8.          entails <- FALSE                 // counterexample found
+    9.  RETURN entails
+
+SEMANTICS USED:
+    implies(a, b) = (NOT a) OR b
+    iff(a, b)     = (a == b)
+
+RECURSIVE FORM:
+    TT_CHECK_ALL(KB, alpha, symbols, model):
+        IF symbols is empty:
+            IF KB is TRUE in model: RETURN (alpha is TRUE in model)
+            ELSE RETURN TRUE                 // model does not satisfy KB
+        P <- first(symbols); rest <- remaining symbols
+        RETURN TT_CHECK_ALL(KB, alpha, rest, model + {P = TRUE})
+           AND TT_CHECK_ALL(KB, alpha, rest, model + {P = FALSE})
+
+COMPLEXITY: O(2^n) time for n symbols

@@ -1,0 +1,31 @@
+ALGORITHM: A* Search
+
+INPUT : weighted graph G, heuristic function h(n), start node, goal node
+OUTPUT: least-cost path from start to goal and its cost, or failure
+
+DATA STRUCTURES:
+    OPEN   <- priority queue of (f, g, node, path), ordered by smallest f
+    best_g <- dictionary: node -> lowest known path cost from start
+
+DEFINITIONS:
+    g(n) = cost of the path from start to n
+    h(n) = estimated cost from n to goal (must be admissible: never overestimates)
+    f(n) = g(n) + h(n)
+
+PROCEDURE A_STAR(start, goal):
+    1.  best_g[start] <- 0
+    2.  INSERT (h(start), 0, start, [start]) into OPEN
+    3.  WHILE OPEN is not empty:
+    4.      (f, g, node, path) <- REMOVE node with the lowest f from OPEN
+    5.      IF node == goal:
+    6.          RETURN (path, g)
+    7.      IF g > best_g[node]:
+    8.          CONTINUE                     // stale queue entry, skip it
+    9.      FOR each neighbor n of node with edge cost c:
+    10.         new_g <- g + c
+    11.         IF n not in best_g OR new_g < best_g[n]:
+    12.             best_g[n] <- new_g
+    13.             INSERT (new_g + h(n), new_g, n, path + [n]) into OPEN
+    14. RETURN failure
+
+PROPERTIES: complete, and optimal when h is admissible
